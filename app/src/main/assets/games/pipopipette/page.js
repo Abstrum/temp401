@@ -1,0 +1,1 @@
+V.pipopipette={t:'La Pipopipette · veloux',h:()=>mpView('La Pipopipette','Take turns drawing a line between two dots. Close a box to claim it and go again. Most boxes wins. 2 to 4 players, bots welcome.'),i(){mpInit('pp')}};

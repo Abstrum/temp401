@@ -1,0 +1,40 @@
+/* ===== CEO BIRTHDAY SPECIAL (active on BD.md or with ?bday) ===== */
+#bstrip,#bbtn{display:none}
+#bconf{position:fixed;inset:0;width:100%;height:100%;z-index:140;pointer-events:none}
+@keyframes bgs{to{background-position:300% 0}}
+@keyframes bdw{50%{transform:rotate(-14deg) translateY(-2px)}}
+@keyframes bdfl{from{transform:scale(1,1) rotate(-3deg)}to{transform:scale(.88,1.14) rotate(3deg)}}
+@keyframes bdup{from{opacity:0;transform:translateY(30px) scale(.92)}}
+@keyframes bdglow{50%{text-shadow:0 0 34px rgba(255,201,60,.95),0 4px 0 #7a2a5a}}
+body.bday #bstrip{display:block;overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,#ff5fa2,#ffc93c,#2fd4a0,#4da3ff,#b45ef0,#ff5fa2);background-size:300% 100%;animation:bgs 9s linear infinite;color:#2a0f2a;font:800 12px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:9px 0;position:relative;z-index:25;border-bottom:2px solid #2a0f2a}
+body.bday #bstrip div{display:inline-block;animation:tk 40s linear infinite}
+body.bday #bstrip span{margin:0 18px}
+body.bday header::after{content:"";position:absolute;left:0;right:0;top:100%;height:24px;pointer-events:none;z-index:3;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='24'%3E%3Cpath d='M0 2Q75 12 150 2' fill='none' stroke='%23444' stroke-width='1.5'/%3E%3Cpath d='M6 4L26 4L16 22Z' fill='%23ff5fa2'/%3E%3Cpath d='M36 6L56 6L46 22Z' fill='%23ffc93c'/%3E%3Cpath d='M66 7L86 7L76 22Z' fill='%232fd4a0'/%3E%3Cpath d='M96 6L116 6L106 22Z' fill='%234da3ff'/%3E%3Cpath d='M126 4L146 4L136 22Z' fill='%23b45ef0'/%3E%3C/svg%3E") 0 0/150px 24px repeat-x}
+body.bday .brand::after{content:"🎂";display:inline-block;margin-left:4px;animation:bdw 2.2s ease-in-out infinite}
+body.bday em{background:linear-gradient(90deg,#ff9f1c,#ff5fa2,#b45ef0,#ff9f1c);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:bgs 6s linear infinite}
+body.bday #intro{background:radial-gradient(circle at 50% 30%,#fffbe6,#ffe0f0 55%,#dfeeff)}
+body.bday #intro .wm{background:linear-gradient(90deg,#ff9f1c,#ff5fa2,#b45ef0,#ff9f1c);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:wm 1.4s 1.5s both,bgs 5s linear infinite}
+.bdl{display:none;font:800 clamp(14px,3.6vw,20px)/1 system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#d1458d;margin-top:6px;animation:wm 1.4s 2.2s both}
+body.bday #intro .bdl{display:block}
+body.bday #logo{filter:drop-shadow(0 0 16px rgba(255,180,60,.75))}
+body.bday .tile,body.bday .card{outline:2px dotted rgba(255,95,162,.45);outline-offset:3px}
+body.bday footer{border-top:4px double #ff5fa2}
+body.bday #bbtn{display:grid;place-items:center;position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60;width:38px;height:38px;padding:0;border-radius:50%;border:2px solid #7a2a5a;background:linear-gradient(135deg,#ffe36a,#ff8fc0);font-size:18px;line-height:1;cursor:pointer;box-shadow:0 0 14px rgba(255,160,60,.8)}
+body.bday.ingame #bbtn,body.bday.ingame #bstrip{display:none}
+#bday{position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;overflow:auto;padding:20px;background:radial-gradient(ellipse at 50% 0%,#5a1f6e,#2a0f3a 55%,#120520);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;opacity:0;transition:opacity .6s;touch-action:pan-y}
+#bday.in{opacity:1}#bday.out{opacity:0;pointer-events:none}
+#bday .bdc{text-align:center;max-width:560px;width:100%;margin:auto;animation:bdup .9s .15s both cubic-bezier(.2,.8,.2,1)}
+#bday .bdk{font:700 12px system-ui;letter-spacing:.4em;text-transform:uppercase;color:#ffc93c}
+#bday .bdt{margin:10px 0 0;font-size:clamp(38px,10vw,78px);line-height:1;letter-spacing:-.03em;color:#ffe9a8;animation:bdglow 2.4s ease-in-out infinite;text-shadow:0 4px 0 #7a2a5a}
+#bday .bdn{margin:10px 0 0;font-size:clamp(22px,5.5vw,34px);font-weight:800;background:linear-gradient(90deg,#ff9f1c,#ff5fa2,#b45ef0,#4da3ff,#ff9f1c);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:bgs 5s linear infinite}
+#bday .bdcake{width:min(64vw,260px);height:auto;margin:12px auto 0;display:block;filter:drop-shadow(0 12px 24px rgba(0,0,0,.5))}
+#bday .fl{transform-box:fill-box;transform-origin:50% 100%;animation:bdfl .28s ease-in-out infinite alternate;transition:opacity .5s}
+#bday .fl:nth-of-type(2n){animation-duration:.22s}
+#bday .off .fl{opacity:0;animation:none}
+#bday .bdm{margin:10px auto 0;max-width:440px;color:#f2d9ff;font-size:17px;line-height:1.5}
+#bday .bdbt{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+#bday .bdb{font:700 16px system-ui;padding:.8em 1.4em;border-radius:99px;border:2px solid #ffc93c;background:linear-gradient(#ffe36a,#ffb020);color:#4a1a3a;cursor:pointer;box-shadow:0 5px 0 #a8620f;transition:transform .15s,box-shadow .15s}
+#bday .bdb:active{transform:translateY(4px);box-shadow:0 1px 0 #a8620f}
+#bday .bdb.alt{background:transparent;color:#ffe9a8;box-shadow:none}
+#bday .bdb[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){body.bday #bstrip,body.bday #bstrip div{animation:none}}

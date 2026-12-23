@@ -1,0 +1,2 @@
+V.killudo={t:'Killudo · veloux',h:()=>V.ludo.h().replace('<h1>Ludo</h1>','<h1>Killudo</h1>').replace('Public rooms, live.','Your home gate stays locked until you capture an opponent pawn. Keep circling, hunt one down, then bring all four pawns home to win. Public rooms, live.'),i(){ludoInit()}};
+V.dice={t:'Dice · veloux',h:()=>V.ludo.h().replace('<h1>Ludo</h1>','<h1>Dice</h1>').replace('Public rooms, live.','Roll to reach the target exactly, first one there wins. Public rooms, live.'),i(){ludoInit()}};

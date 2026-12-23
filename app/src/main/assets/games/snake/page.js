@@ -1,0 +1,1 @@
+V.snake={t:'Snake & Ladder · veloux',h:()=>mpView('Snake &amp; Ladder','Roll the die and race to square 100. Ladders lift you, snakes drop you, a 6 rolls again. You need the exact number to finish.'),i(){mpInit('sl')}};

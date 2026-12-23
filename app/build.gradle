@@ -1,8 +1,11 @@
 plugins { id "com.android.application" }
+// GitHub Actions numbers every run by itself, so there is nothing to bump by hand
+def buildNo = (System.getenv("GITHUB_RUN_NUMBER") ?: "1") as int
+
 android {
     namespace "com.schlerium.play"
     compileSdk 34
-    defaultConfig { applicationId "com.schlerium.play"; minSdk 26; targetSdk 34; versionCode 2; versionName "2.0.0" }
+    defaultConfig { applicationId "com.schlerium.play"; minSdk 26; targetSdk 34; versionCode 100 + buildNo; versionName "2.0.${buildNo}" }
     signingConfigs {
         release {
             storeFile System.getenv("KEYSTORE_PATH") ? file(System.getenv("KEYSTORE_PATH")) : null

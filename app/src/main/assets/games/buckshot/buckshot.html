@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Buckshot Roulette</title>
+<style>
+#gun,#gun2,#sh,#hands,#arms{pointer-events:none}
+*{-webkit-tap-highlight-color:rgba(0,0,0,0);-webkit-touch-callout:none;outline:none}
+html,body{margin:0;height:100%;background:#0b0b0b;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:Roboto,'Segoe UI','Helvetica Neue',Arial,sans-serif}
+#st{position:absolute;left:50%;top:50%;width:1920px;height:1080px;margin:-540px 0 0 -960px;transform-origin:center;overflow:hidden;background:#444}
+svg{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#ui{position:absolute;inset:0;pointer-events:none}
+#msg{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:32px;color:#ffd21f;text-shadow:3px 3px 0 #000}
+#bn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:120px;color:#ffd21f;text-shadow:6px 6px 0 #000;text-align:center;background:rgba(0,0,0,.55);white-space:pre-line;pointer-events:auto}
+#bn small{font-size:46px;color:#fff}
+.sb{pointer-events:auto;font-size:54px;margin-top:26px;padding:12px 48px;border:8px solid #000;border-radius:18px;background:#2a2a2a;color:#ffd21f;cursor:pointer;box-shadow:6px 6px 0 #000;text-shadow:none}
+.b{position:absolute;width:330px;padding:14px 0;border:6px solid #000;border-radius:14px;background:#2a2a2a;color:#ffd21f;font-size:27px;text-align:center;display:none;pointer-events:auto;cursor:pointer;box-shadow:5px 5px 0 #000}
+.b:active{background:#444}
+#gb{position:absolute;left:1556px;top:300px;display:none;align-items:center;gap:14px;padding:8px 22px 8px 12px;border:6px solid #000;border-radius:16px;background:#2a2a2a;color:#ffd21f;font-size:26px;letter-spacing:1px;cursor:pointer;pointer-events:auto;box-shadow:5px 5px 0 #000;z-index:30}
+#gb:active{background:#444}#gb svg{position:static;width:64px;height:64px;flex:none}
+#gk{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.78);pointer-events:auto;z-index:40;perspective:2600px}
+#gk .bk{margin-top:-60px;position:relative;width:1500px;height:820px;display:flex;border:10px solid #000;border-radius:18px;background:#5a3a1c;box-shadow:12px 12px 0 #000;transform-origin:left center;animation:gkopen .75s cubic-bezier(.2,.8,.2,1)}
+@keyframes gkopen{from{transform:rotateY(-95deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
+#gk .pg{flex:1;margin:18px 9px 18px 18px;padding:34px 42px;background:#efe0b8;border:5px solid #3a2410;border-radius:6px 0 0 6px;color:#2a1a08;overflow:hidden;position:relative}
+#gk .pg+.pg{margin:18px 18px 18px 9px;border-radius:0 6px 6px 0;transform-origin:left center}
+#gk .pg.fl{animation:gkflip .45s ease-out}@keyframes gkflip{from{transform:rotateY(-70deg);opacity:.3}to{transform:none;opacity:1}}
+#gk h2{margin:0 0 14px;font-size:54px;color:#3a2410;text-transform:uppercase}#gk h3{margin:22px 0 6px;font-size:30px;color:#8a3a10;text-transform:uppercase}
+#gk p,#gk li{font-size:30px;line-height:1.35;margin:0 0 8px}#gk ul{margin:0;padding-left:34px}
+#gk .ic{display:flex;align-items:center;justify-content:center;height:430px;margin:10px 0 18px;background:#d8c392;border:5px solid #3a2410;border-radius:10px}
+#gk .ic svg{position:static;width:320px;height:320px}
+#gk .tag{display:inline-block;padding:4px 16px;border:4px solid #000;border-radius:10px;background:#2a2a2a;color:#ffd21f;font-size:26px}
+#gk .nv{position:absolute;bottom:-86px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:40px}
+#gk .nb,#gk .xb{pointer-events:auto;cursor:pointer;border:6px solid #000;border-radius:14px;background:#2a2a2a;color:#ffd21f;font-size:44px;line-height:1;padding:8px 36px;box-shadow:5px 5px 0 #000}
+#gk .nb:active,#gk .xb:active{background:#444}#gk .nb.off{opacity:.35;pointer-events:none}
+#gk .xb{position:absolute;top:-30px;right:-30px;padding:6px 22px;font-size:46px;background:#9c1c1c;color:#fff}
+#gk .ct{color:#ffd21f;font-size:32px;min-width:120px;text-align:center}
+</style></head><body>
+<div id="st">
+<svg viewBox="0 0 1920 1080">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#252525"/><stop offset=".35" stop-color="#474747"/><stop offset=".8" stop-color="#454545"/><stop offset="1" stop-color="#2a2a2a"/></linearGradient>
+<linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#858585"/><stop offset=".4" stop-color="#dadada"/><stop offset="1" stop-color="#7a7a7a"/></linearGradient>
+<filter id="bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="30"/></filter>
+<g id="i_mag"><circle cx="-4" cy="-4" r="17" fill="#9fd8ff" fill-opacity=".6" stroke="#000" stroke-width="6"/><path d="M8,8 L24,24" stroke="#000" stroke-width="11" stroke-linecap="round"/><path d="M8,8 L24,24" stroke="#8a5a2a" stroke-width="5" stroke-linecap="round"/><path d="M-14,-10 q4,-8 12,-9" stroke="#fff" stroke-width="3" fill="none"/></g>
+<g id="i_cuff"><path d="M-9,0 H9" stroke="#000" stroke-width="3"/><ellipse cx="-6" cy="0" rx="5" ry="3.4" fill="none" stroke="#000" stroke-width="6"/><ellipse cx="-6" cy="0" rx="5" ry="3.4" fill="none" stroke="#bbb" stroke-width="2.4"/><ellipse cx="6" cy="0" rx="5" ry="3.4" fill="none" stroke="#000" stroke-width="6"/><ellipse cx="6" cy="0" rx="5" ry="3.4" fill="none" stroke="#bbb" stroke-width="2.4"/><circle cx="-21" cy="0" r="11" fill="none" stroke="#000" stroke-width="11"/><circle cx="-21" cy="0" r="11" fill="none" stroke="#ccc" stroke-width="5"/><circle cx="21" cy="0" r="11" fill="none" stroke="#000" stroke-width="11"/><circle cx="21" cy="0" r="11" fill="none" stroke="#ccc" stroke-width="5"/><rect x="-26" y="-17" width="10" height="7" fill="#999" stroke="#000" stroke-width="2"/><rect x="16" y="-17" width="10" height="7" fill="#999" stroke="#000" stroke-width="2"/></g>
+<g id="i_drink"><rect x="-13" y="-24" width="26" height="48" rx="5" fill="#2fbf4a" stroke="#000" stroke-width="5"/><rect x="-13" y="-24" width="26" height="9" fill="#ccc" stroke="#000" stroke-width="4"/><path d="M3,-10 L-5,3 L1,3 L-3,16 L7,0 L1,0Z" fill="#ffe44d" stroke="#000" stroke-width="2"/></g>
+<g id="i_saw"><g transform="rotate(-22)"><path d="M-30,1 L12,-10 L12,9 L10,9 L7,4 L4,10 L0,5 L-3,10 L-7,4 L-10,9 L-14,3 L-17,8 L-21,2 L-24,6 L-27,2Z" fill="#d9d9d9" stroke="#000" stroke-width="3" stroke-linejoin="round"/><path d="M12,-13 L26,-13 Q31,-13 31,-7 L31,6 Q31,13 25,13 L12,11Z" fill="#8a4d2c" stroke="#000" stroke-width="4" stroke-linejoin="round"/><rect x="17" y="-5" width="9" height="8" rx="3" fill="#2a2a2a"/></g></g>
+<g id="i_inv"><rect x="-19" y="-27" width="38" height="54" rx="5" fill="#fff" stroke="#000" stroke-width="5"/><rect x="-14" y="-22" width="28" height="44" rx="3" fill="#e9f3ff" stroke="#1e6fd0" stroke-width="2"/><path d="M-9,-3 A9.5,9.5 0 0 1 8,-9" fill="none" stroke="#1e88e5" stroke-width="4.5" stroke-linecap="round"/><path d="M1,-18 L14,-8 L0,-2Z" fill="#1e88e5" stroke="#1e88e5" stroke-width="1.5" stroke-linejoin="round"/><path d="M9,3 A9.5,9.5 0 0 1 -8,9" fill="none" stroke="#e53935" stroke-width="4.5" stroke-linecap="round"/><path d="M-1,18 L-14,8 L0,2Z" fill="#e53935" stroke="#e53935" stroke-width="1.5" stroke-linejoin="round"/></g>
+<g id="bA"><path d="M0,0 L-10,-100 L8,-80 L10,-2Z" fill="#cdd5dc" stroke="#000" stroke-width="5" stroke-linejoin="round"/><path d="M-2,-10 L-7,-88" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/><path d="M9,-6 L9,-78" stroke="#7a838c" stroke-width="2.5"/><circle cx="0" cy="0" r="13" fill="#9aa4ad" stroke="#000" stroke-width="5"/><circle cx="0" cy="0" r="4.5" fill="#2b2f33"/></g>
+</defs>
+<g id="cam">
+<rect width="1920" height="1080" fill="url(#bg)"/>
+<g filter="url(#bl)" fill="#161616" opacity=".75"><rect x="1450" y="-40" width="500" height="380"/><rect x="1500" y="700" width="460" height="400"/><rect x="560" y="360" width="150" height="220"/><rect x="-40" y="980" width="900" height="140"/></g>
+<!-- left beams -->
+<g id="beams"><rect x="-10" y="560" width="140" height="450" fill="#2a2222" stroke="#000" stroke-width="8"/><rect x="-10" y="690" width="150" height="44" fill="#1a1414" stroke="#000" stroke-width="8"/><rect x="-10" y="980" width="150" height="40" fill="#1a1414" stroke="#000" stroke-width="8"/>
+<rect x="1800" y="560" width="140" height="450" fill="#2a2222" stroke="#000" stroke-width="8"/><rect x="1790" y="690" width="150" height="44" fill="#1a1414" stroke="#000" stroke-width="8"/><rect x="1790" y="980" width="150" height="40" fill="#1a1414" stroke="#000" stroke-width="8"/></g>
+<!-- wires + scissors -->
+<g id="wires"></g>
+<g id="scis"></g>
+<!-- life panel -->
+<rect x="100" y="536" width="480" height="40" fill="#6b4f2a" stroke="#000" stroke-width="8"/>
+<g id="pn">
+<path d="M110,332 L126,308 L576,308 L570,337Z" fill="#7a5a2a" stroke="#000" stroke-width="8" stroke-linejoin="round"/>
+<rect x="120" y="335" width="440" height="205" rx="10" fill="#1d1d1d" stroke="#000" stroke-width="9"/>
+<rect x="548" y="345" width="8" height="185" fill="#fff" opacity=".2"/>
+<path d="M340,340 V536" stroke="#555" stroke-width="5"/>
+<g id="bolts"></g>
+<text x="230" y="526" font-size="22" fill="#ffd21f" text-anchor="middle" opacity=".8">DEALER</text>
+<text x="450" y="526" font-size="22" fill="#ffd21f" text-anchor="middle" opacity=".8">YOU</text>
+</g>
+<circle id="sp" cx="0" cy="0" r="30" fill="#ffe44d" opacity="0"/>
+<!-- stool + dealer -->
+<rect x="930" y="470" width="250" height="75" fill="#6b5a3a" stroke="#000" stroke-width="9"/>
+<rect x="935" y="372" width="245" height="128" rx="30" fill="#7a5252" stroke="#000" stroke-width="9"/>
+<g id="dl">
+<path d="M950,450 Q952,300 1057,292 Q1162,300 1164,450Z" fill="#17171b" stroke="#000" stroke-width="8"/>
+<circle cx="1057" cy="235" r="54" fill="#1e1e24" stroke="#000" stroke-width="8"/>
+<circle cx="1037" cy="230" r="7" fill="#eee"/><circle cx="1077" cy="230" r="7" fill="#eee"/>
+<path d="M1022,262 l12,9 l12,-9 l12,9 l12,-9 l12,9 l12,-9" stroke="#ddd" stroke-width="3" fill="none"/>
+</g>
+<!-- table -->
+<path d="M250,884 H1850 V1002 H250Z" fill="#4a3d3d" stroke="#000" stroke-width="9"/>
+<path d="M250,930 H1850 M250,968 H1850" stroke="#2c2222" stroke-width="5"/>
+<path id="top" d="M280,884 L470,582 L1630,582 L1820,884Z" fill="#477a45" stroke="#6b6060" stroke-width="26" stroke-linejoin="round"/>
+<path d="M280,884 L470,582 L1630,582 L1820,884Z" fill="none" stroke="#000" stroke-width="6"/>
+<rect id="gh" x="590" y="672" width="450" height="226" fill="#000" fill-opacity="0" pointer-events="all" style="cursor:pointer"/>
+<!-- shell TV -->
+<g id="tv">
+<path d="M1400,70 H1920 M1400,160 H1920" stroke="#000" stroke-width="5" fill="none"/>
+<rect x="900" y="14" width="500" height="236" rx="12" fill="#2b2621" stroke="#000" stroke-width="9"/>
+<rect x="920" y="34" width="460" height="196" rx="6" fill="#1b1815" stroke="#000" stroke-width="5"/>
+<text id="tvt" x="1150" y="98" font-size="25" fill="#ffd21f" text-anchor="middle"></text>
+<g id="tvs"></g>
+<rect x="1392" y="52" width="26" height="40" fill="#555" stroke="#000" stroke-width="6"/><rect x="1392" y="150" width="26" height="40" fill="#555" stroke="#000" stroke-width="6"/>
+</g>
+<!-- ejected shell -->
+<g id="sh" opacity="0"><rect id="shb" x="-26" y="-12" width="52" height="24" rx="4" fill="#b02a3a" stroke="#000" stroke-width="5"/><rect x="-26" y="-12" width="16" height="24" fill="#d9b33a" stroke="#000" stroke-width="5"/></g>
+<g id="arms"></g>
+<!-- shotgun -->
+<g id="gun">
+<path d="M-50,-20 L-232,10 L-240,50 L-60,32Z" fill="#7a4a2e" stroke="#000" stroke-width="7" stroke-linejoin="round"/>
+<path d="M-90,6 l-40,6 M-140,16 l-40,6 M-110,26 l-50,6" stroke="#2c1a10" stroke-width="4"/>
+<rect class="tb" x="8" y="4" width="250" height="15" fill="#555" stroke="#000" stroke-width="6"/>
+<rect class="br" x="8" y="-20" width="292" height="24" rx="3" fill="url(#gm)" stroke="#000" stroke-width="7"/>
+<rect class="tp" x="296" y="-24" width="14" height="32" fill="#bbb" stroke="#000" stroke-width="5"/>
+<g id="fore"><rect x="92" y="-10" width="100" height="38" rx="8" fill="#8a4d2c" stroke="#000" stroke-width="7"/><path d="M110,-6 l8,30 M130,-6 l8,30 M150,-6 l8,30 M170,-6 l8,30" stroke="#3a1f10" stroke-width="4"/></g>
+<rect x="-64" y="-30" width="94" height="58" rx="10" fill="url(#gm)" stroke="#000" stroke-width="7"/>
+<rect x="-42" y="-20" width="38" height="12" rx="5" fill="#222"/>
+<polygon id="mf" points="310,-6 380,-46 360,-6 430,0 360,10 380,46" fill="#ffd54a" stroke="#ff7a00" stroke-width="5" opacity="0"/>
+</g>
+<g id="hands"></g>
+</g>
+<rect id="fl" width="1920" height="1080" fill="#fff" opacity="0" pointer-events="none"/>
+</svg>
+<div id="ui"><div id="msg"></div>
+<div class="b" id="b1" style="right:30px;bottom:150px">SHOOT DEALER</div>
+<div class="b" id="b2" style="right:30px;bottom:62px">SHOOT YOURSELF</div>
+<div class="b" id="b3" style="right:30px;bottom:238px">PUT GUN DOWN</div>
+<div id="bn">BUCKSHOT<br>ROULETTE<div class="sb" id="s1">PLAY WITH ITEMS</div><div class="sb" id="s0">PLAY WITHOUT ITEMS</div></div></div>
+</div>
+<script>window.BSCFG=JSON.parse(window.name||'{}');
+const T=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const CFG=window.BSCFG||null,MPM=CFG&&(CFG.role=='host'||CFG.role=='guest')?CFG.role:null,MQ=[],MW=[],OPN=CFG&&CFG.opp?String(CFG.opp).toUpperCase().slice(0,12):'DEALER';
+const MPS=m=>{if(MPM)parent.postMessage({bs:1,send:m},'*')};
+addEventListener('message',e=>{const d=e.data;if(d&&d.bs&&d.m){MQ.push(d.m);MW.splice(0).forEach(f=>f())}});
+const MPQ=(...ty)=>new Promise(res=>{const tr=()=>{const i=MQ.findIndex(m=>ty.includes(m.t));if(i<0){MW.push(tr);return}res(MQ.splice(i,1)[0])};tr()});
+const el=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const an=(ms,f)=>new Promise(r=>{const t0=performance.now();(function s(n){const p=Math.min(1,(n-t0)/ms);f(p);p<1?requestAnimationFrame(s):r()})(t0)});
+const tw=(o,t,ms=500)=>{const s={};for(const k in t)s[k]=o[k];return an(ms,p=>{const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;for(const k in t)o[k]=s[k]+(t[k]-s[k])*e})};
+/* fit: landscape scene; rotated 90deg when phone is portrait */
+function fit(){const w=innerWidth,h=innerHeight,p=h>w,s=p?Math.min(h/1920,w/1080):Math.min(w/1920,h/1080);T('st').style.transform=(p?'rotate(90deg) ':'')+`scale(${s})`}
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,150));fit();
+/* audio */
+let AC;
+function noise(d,f,g,ty='lowpass'){const n=AC.sampleRate*d,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=AC.createBufferSource();s.buffer=b;const fl=AC.createBiquadFilter();fl.type=ty;fl.frequency.value=f;const gn=AC.createGain();gn.gain.value=g;s.connect(fl);fl.connect(gn);gn.connect(AC.destination);s.start()}
+function tone(f,d,g,ty='sine',f2){const o=AC.createOscillator(),gn=AC.createGain(),t=AC.currentTime;o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);gn.gain.setValueAtTime(g,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gn);gn.connect(AC.destination);o.start();o.stop(t+d)}
+const SFX={bang(){noise(.9,1800,1.4);tone(90,.5,1,'sine',30)},click(){noise(.05,5000,.7,'highpass');tone(1200,.04,.1,'square')},pump(){noise(.08,2500,.6,'bandpass');setTimeout(()=>noise(.07,2000,.6,'bandpass'),260)},zap(){tone(900,.4,.2,'sawtooth',90);noise(.3,3000,.4,'highpass')},snip(){noise(.07,6000,.7,'highpass');tone(2400,.05,.06,'square')},tv(){tone(60,.7,.2,'sawtooth');noise(.5,4000,.12,'highpass')},thud(){tone(120,.15,.4,'sine',60)},load(){noise(.05,3000,.5,'bandpass')}};
+const sx=k=>{try{AC&&SFX[k]()}catch(e){}};
+/* geometry */
+const POSE={tY:{x:880,y:790,a:180,s:.62},tD:{x:1240,y:660,a:180,s:.62},hold:{x:1050,y:800,a:210,s:.95},aimD:{x:1057,y:900,a:262,s:1},aimS:{x:1057,y:690,a:100,s:1},dAimY:{x:1057,y:300,a:100,s:1},dAimS:{x:1057,y:480,a:262,s:.9}};
+const GY={...POSE.tY,fx:0,mf:0,rk:0,py:0,dy:0},GD={...POSE.tD,fx:0,mf:0,rk:0,py:0,dy:0};let G=GY;const CAM={x:960,y:540,s:1},TV={y:-320},SH={x:0,y:0,r:0,v:0},FL={o:0,c:'#fff'},D={x:0,y:0};let SHK=0;
+function W(lx,ly){const r=G.a*Math.PI/180,c=Math.cos(r),s=Math.sin(r),x=(lx-G.rk)*G.s,y=-ly*G.s;return[G.x+x*c-y*s,G.y+x*s+y*c]}
+const SHP=[[640,1130],[1330,1130]],SHD=[[995,345],[1120,345]];
+const AR=T('arms'),HN=T('hands');
+function mkL(sk,hk){const o=el('path',{fill:'none',stroke:'#000','stroke-width':58,'stroke-linecap':'round'}),f=el('path',{fill:'none',stroke:sk,'stroke-width':42,'stroke-linecap':'round'}),h=el('circle',{r:27,fill:hk,stroke:'#000','stroke-width':7});AR.append(o,f);HN.append(h);return{o,f,h}}
+const PL=[mkL('#e0a37b','#e0a37b'),mkL('#e0a37b','#e0a37b')],DL=[mkL('#2a2a30','#bda98f'),mkL('#2a2a30','#bda98f')];
+function lm(L,sx,sy,hx,hy,v){const d=`M${sx},${sy}Q${(sx+hx)/2+(hx>sx?-40:40)},${(sy+hy)/2+30} ${hx},${hy}`;L.o.setAttribute('d',d);L.f.setAttribute('d',d);L.h.setAttribute('cx',hx);L.h.setAttribute('cy',hy);[L.o,L.f,L.h].forEach(e=>e.style.display=v?'':'none')}
+/* wires, scissors, bolts */
+const WX=[190,280,400,490],WP=WX.map(x=>{const a=el('path',{fill:'none',stroke:'#000','stroke-width':6}),b=el('path',{fill:'none',stroke:'#000','stroke-width':6,'stroke-linecap':'round'});T('wires').append(a,b);return[a,b]});
+function dw(j,c){const x=WX[j],[a,b]=WP[j];if(!c){a.setAttribute('d',`M${x},0 Q${x-9},170 ${x},336`);b.setAttribute('d','')}else{a.setAttribute('d',`M${x},0 L${x},160`);b.setAttribute('d',`M${x+7},218 Q${x+14},280 ${x},336`)}}
+const SC=[{ax:60,ix:60,iy:210,nx:70,cx:185,cr:90},{ax:640,ix:640,iy:190,nx:645,cx:505,cr:-90}].map(s=>{const g=el('g',{}),c=el('line',{stroke:'#3a3f45','stroke-width':8,'stroke-dasharray':'18 3',x1:s.ax,y1:0}),a=el('use',{href:'#bA'}),b=el('use',{href:'#bA'});g.append(a,b);T('scis').append(c,g);return{...s,x:s.ix,y:s.iy,r:180,o:6,mode:'idle',g,c,a,b}});
+const AP=(a)=>el('path',{fill:'none','stroke-linecap':'round','stroke-linejoin':'round',...a});
+SC.forEach(s=>{s.c.remove();const g=el('g',{}),mk=(w,col,extra)=>{const p=AP({stroke:col,'stroke-width':w,...(extra||{})});g.append(p);return p};
+const base=el('rect',{x:s.ax-26,y:-12,width:52,height:26,rx:6,fill:'#3a3f45',stroke:'#000','stroke-width':5});g.append(base);
+s.ar={l1o:mk(24,'#000'),l1i:mk(14,'#9aa4ad'),pio:mk(9,'#000'),pii:mk(4,'#e4e8ec'),l2o:mk(22,'#000'),l2i:mk(12,'#9aa4ad'),l2s:mk(5,'#d0801c',{'stroke-dasharray':'9 8'})};
+const jt=(r,f)=>{const c=el('circle',{r,fill:f,stroke:'#000','stroke-width':5}),d=el('circle',{r:r/3.2,fill:'#2b2f33'});g.append(c,d);return[c,d]};
+s.ar.sh=jt(15,'#6a7077');s.ar.el=jt(14,'#6a7077');s.ar.wr=jt(12,'#d0801c');s.g.before(g);armUpd(s)});
+function armUpd(s){const a=s.ar,ax=s.ax,ay=0,bx=s.x,by=s.y,dx=bx-ax,dy=by-ay,d=Math.max(1,Math.sqrt(dx*dx+dy*dy)),l=128,hh=Math.sqrt(Math.max(0,l*l-d*d/4))*(ax<320?-1:1),
+ex=ax+dx/2+(-dy/d)*hh,ey=ay+dy/2+(dx/d)*hh,L=(p,x1,y1,x2,y2)=>p.setAttribute('d',`M${x1},${y1} L${x2},${y2}`),nx=-(ey-ay),ny=ex-ax,nl=Math.max(1,Math.sqrt(nx*nx+ny*ny));
+L(a.l1o,ax,ay,ex,ey);L(a.l1i,ax,ay,ex,ey);L(a.l2o,ex,ey,bx,by);L(a.l2i,ex,ey,bx,by);L(a.l2s,ex,ey,bx,by);
+const ox=nx/nl*17,oy=ny/nl*17;L(a.pio,ax+(ex-ax)*.2+ox,ay+(ey-ay)*.2+oy,ax+(ex-ax)*.85+ox,ay+(ey-ay)*.85+oy);L(a.pii,ax+(ex-ax)*.2+ox,ay+(ey-ay)*.2+oy,ax+(ex-ax)*.85+ox,ay+(ey-ay)*.85+oy);
+[[a.sh,ax,ay],[a.el,ex,ey],[a.wr,bx,by]].forEach(([c,x,y])=>c.forEach(e=>{e.setAttribute('cx',x);e.setAttribute('cy',y)}))}
+const BL=[0,1].map(s=>[0,1,2,3,4].map(i=>{const p=el('path',{d:'M0,0 L22,38 L4,44 L26,88',fill:'none','stroke-width':7,'stroke-linecap':'round','stroke-linejoin':'round',transform:`translate(${(s?372:152)+i*34} 400) scale(.75)`,stroke:'#7cfc00'});T('bolts').append(p);return p}));
+const g2=T('gun').cloneNode(true);g2.id='gun2';g2.querySelector('#fore').id='fore2';g2.querySelector('#mf').id='mf2';T('gun').before(g2);
+/* render */
+function rend(t){
+SHK*=.88;const jx=(Math.random()-.5)*SHK,jy=(Math.random()-.5)*SHK;
+T('cam').setAttribute('transform',`translate(${960+jx} ${540+jy}) scale(${CAM.s}) translate(${-CAM.x} ${-CAM.y})`);
+[[GY,'gun','fore','mf'],[GD,'gun2','fore2','mf2']].forEach(([g,a,f,m])=>{T(a).setAttribute('transform',`translate(${g.x} ${g.y}) rotate(${g.a}) translate(${-g.rk} 0) scale(${g.s} ${-g.s})`);T(f).setAttribute('transform',`translate(${g.fx} 0)`);T(m).setAttribute('opacity',g.mf)});
+const H=[W(142+G.fx,8),W(-100,22)];
+for(let i=0;i<2;i++){const s=SHP[i],hx=s[0]+(H[i][0]-s[0])*G.py,hy=1230+(H[i][1]-1230)*G.py;lm(PL[i],s[0],s[1],hx,hy,G.py>.01);
+const d=SHD[i],dx=d[0]+(H[i][0]-d[0])*G.dy,dy=d[1]+70+(H[i][1]-d[1]-70)*G.dy;lm(DL[i],d[0],d[1],dx,dy,G.dy>.01)}
+T('sh').setAttribute('transform',`translate(${SH.x} ${SH.y}) rotate(${SH.r})`);T('sh').setAttribute('opacity',SH.v);
+T('tv').setAttribute('transform',`translate(0 ${TV.y})`);
+T('dl').setAttribute('transform',`translate(${D.x} ${D.y+Math.sin(t/700)*4})`);
+T('fl').setAttribute('opacity',FL.o);T('fl').setAttribute('fill',FL.c);
+SC.forEach(s=>{const o=s.mode=='near'?16+10*Math.sin(t/180):s.mode=='idle'?6:s.o;s.g.setAttribute('transform',`translate(${s.x} ${s.y}) rotate(${s.r})`);s.a.setAttribute('transform',`rotate(${-o})`);s.b.setAttribute('transform',`scale(-1 1) rotate(${-o})`);armUpd(s)});
+BXE.forEach((g,i)=>g.setAttribute('transform',`translate(${BX[i].x} ${BX[i].y})`));
+requestAnimationFrame(rend)}
+requestAnimationFrame(rend);
+/* game state */
+const R={round:1,max:2,l:{you:2,dealer:2},sh:[],cl:0,cb:0,turn:'you'},say=t=>T('msg').textContent=OPN=='DEALER'?t:t.replace(/THE DEALER|DEALER/g,OPN),OPP=t=>t=='you'?'dealer':'you';
+function upd(){['dealer','you'].forEach((n,s)=>{for(let i=0;i<5;i++){const b=BL[s][i];b.style.display=i<R.max?'':'none';b.setAttribute('stroke',i<R.l[n]?'#7cfc00':'#ff1a1a')}})}
+async function banner(t,ms=1800,tap){const b=T('bn');b.innerHTML=t+(tap?'<small>tap to play again</small>':'');b.style.background=tap?'rgba(0,0,0,.7)':'transparent';b.style.display='flex';b.style.pointerEvents=tap?'auto':'none';if(tap)return new Promise(r=>b.onclick=r);await sleep(ms);b.style.display='none'}
+async function mkShells(){const r=R.round;let L,B;if(MPM=='guest'){const m=await MPQ('cnt');L=m.L;B=m.B}else{if(r==1){L=rnd(1,2);B=2}else{L=rnd(1,4);B=rnd(2,5)}if(MPM=='host')MPS({t:'cnt',L,B})}
+const mk=()=>{const a=[...Array(L).fill('L'),...Array(B).fill('B')];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+R.ch={you:mk(),dealer:MPM?Array(L+B).fill('U'):mk()};R.cnt={you:{l:L,b:B},dealer:{l:L,b:B}};R.cl=L;R.cb=B}
+async function reload(){await mkShells();const L=R.cl,B=R.cb;say('LOADING THE SHOTGUN...');
+T('tvt').textContent=`EACH GUN: ${L} ${L==1?'LIVE':'LIVES'}, ${B} ${B==1?'BLANK':'BLANKS'}`;const g=T('tvs');g.innerHTML='';
+[...Array(L).fill('#b02a3a'),...Array(B).fill('#161616')].forEach((c,i)=>g.append(el('g',{transform:`translate(${935+i*46} 118)`})),g.lastChild);
+[...g.children].forEach((e,i)=>{const live=i<L;e.append(el('rect',{width:30,height:76,rx:5,fill:live?'#b02a3a':'#161616',stroke:'#999','stroke-width':3}),el('rect',{y:56,width:30,height:20,fill:'#d9b33a',stroke:'#000','stroke-width':4}))});
+sx('tv');await tw(TV,{y:0},700);await sleep(3400);await tw(TV,{y:-320},600);
+for(let i=0;i<L+B;i++){sx('load');await sleep(170)}await sleep(300);say('')}
+function setup(){R.max=5;R.l={you:5,dealer:5};R.sh=[];SH.v=0;SC.forEach(s=>Object.assign(s,{x:s.ix,y:s.iy,r:180,o:6,mode:'idle'}));WX.forEach((_,j)=>dw(j,false));upd();Object.assign(CAM,{x:960,y:540,s:1})}
+async function scis(side){const n=side?'you':'dealer',lv=R.l[n],S=SC[side];if(lv<=0||S.mode=='cut')return;
+if(lv==1){S.mode='cut';await tw(S,{x:S.cx,y:170,r:S.cr},650);S.o=32;for(let k=0;k<2;k++){await tw(S,{o:0},110);sx('snip');if(!k){dw(side*2,true);dw(side*2+1,true);const sp=T('sp');sp.setAttribute('cx',WX[side*2]+25);sp.setAttribute('cy',185);sp.setAttribute('opacity',1);sx('zap');setTimeout(()=>sp.setAttribute('opacity',0),160)}await tw(S,{o:32},110)}await tw(S,{o:0},120)}
+else if(lv<=2&&lv<R.max&&S.mode=='idle'){S.mode='near';await tw(S,{x:S.nx,y:170,r:S.cr},800)}}
+async function hit(tg,d=1){try{await hit2(tg,d)}catch(e){console.error(e)}CAM.x=960;CAM.y=540;CAM.s=1}
+async function hit2(tg,d){await tw(CAM,{x:340,y:360,s:2.1},750);const old=R.l[tg];R.l[tg]=Math.max(0,old-d);const s=tg=='you'?1:0,lo=R.l[tg];sx('zap');
+for(let k=0;k<6;k++){for(let i=lo;i<old;i++){BL[s][i].setAttribute('stroke',k%2?'#7cfc00':'#ff1a1a');BL[s][i].style.opacity=k%2?1:.3}await sleep(80)}for(let i=lo;i<old;i++)BL[s][i].style.opacity=1;upd();await sleep(400);await scis(s);await sleep(1000);await tw(CAM,{x:960,y:540,s:1},750)}
+async function pump(sh){await tw(G,{fx:-75},170);sx('pump');SH.v=1;T('shb').setAttribute('fill',sh=='L'?'#b02a3a':'#151515');
+const[x0,y0]=W(-20,-24),TB=G===GY?POSE.tY:POSE.tD,tx=TB.x+rnd(-220,220),ty=TB.y+rnd(20,70),rot=rnd(300,700)*(Math.random()<.5?-1:1);
+const fly=an(750,p=>{SH.x=x0+(tx-x0)*p;SH.y=y0+(ty-y0)*p-300*4*p*(1-p);SH.r=rot*p});await tw(G,{fx:0},220);await fly;sx('thud')}
+async function shoot(who,tg,sh){const pl=who=='you';SH.v=0;
+const p=pl?(tg=='dealer'?'aimD':'aimS'):(tg=='you'?'dAimY':'dAimS');
+
+await Promise.all([tw(G,POSE[p],pl?550:950),tw(G,pl?{py:1}:{dy:1},550)]);
+say(tg==who?(pl?'YOU AIM AT YOURSELF...':'DEALER AIMS AT HIMSELF...'):(pl?'YOU AIM AT THE DEALER...':'DEALER AIMS AT YOU...'));await sleep(1300);say('');
+const dmg=R.saw[who]?2:1;
+if(sh=='L'){sx('bang');G.mf=1;tw(G,{mf:0},140);G.rk=45;tw(G,{rk:0},350);SHK=34;FL.c=tg=='you'?'#d11':'#fff';FL.o=.9;tw(FL,{o:0},350)}else{sx('click');say('*click*  (blank)')}
+await sleep(600);await pump(sh);
+if(R.saw[who]){R.saw[who]=0;await sawVis(G,false)}
+if(sh=='L'){if(tg=='dealer'){tw(D,{y:-14},80).then(()=>tw(D,{y:0},300))}await sleep(250);await hit(tg,dmg)}
+await Promise.all([tw(G,G===GY?POSE.tY:POSE.tD,700),tw(G,{py:0,dy:0},600)]);say('')}
+function pChoice(){return new Promise(async res=>{const bs=[T('b1'),T('b2'),T('b3')];let tgt=null;
+while(!tgt){PR='YOUR TURN '+(R.used.you+1)+'/'+R.q.you+' - TAP THE SHOTGUN'+(R.items&&R.round>1?' OR USE ITEMS':'');say(PR);R.canUse=!!R.items;
+await new Promise(r=>T('gh').onpointerdown=()=>{if(R.busy)return;T('gh').onpointerdown=null;r()});
+await Promise.all([tw(G,POSE.hold,700),tw(G,{py:1},500)]);R.canUse=false;R.holding=1;PR='CHOOSE YOUR TARGET'+(R.items&&R.round>1?' - OR PUT THE GUN DOWN TO USE ITEMS':'');say(PR);
+bs.forEach(b=>b.style.display='block');
+tgt=await new Promise(r=>{const f=t=>()=>{if(R.busy)return;bs.forEach(b=>{b.style.display='none';b.onclick=null});r(t)};bs[0].onclick=f('dealer');bs[1].onclick=f('you');bs[2].onclick=f('cancel')});
+R.holding=0;if(tgt=='cancel'){tgt=null;say('');await Promise.all([tw(G,POSE.tY,700),tw(G,{py:0},600)])}}
+R.canUse=false;say('');res(tgt)})}
+function dChoice(){const c=R.cnt.dealer;if(!c.l)return'dealer';if(!c.b)return'you';const p=c.l/(c.l+c.b);return(p>.5?Math.random()<.9:Math.random()<.12)?'you':'dealer'}
+/* ITEMS */
+let PR='';Object.assign(R,{items:0,busy:0,canUse:false,inv:{you:Array(8).fill(null),dealer:Array(8).fill(null)},known:{you:null,dealer:null},cuff:{you:0,dealer:0},saw:{you:0,dealer:0}});
+const ITEMS=['mag','cuff','drink','saw','inv'],NAMES={mag:'THE MAGNIFYING GLASS',cuff:'THE HANDCUFFS',drink:'THE ENERGY DRINK',saw:'THE SAWBLADE',inv:'THE INVERTER'};
+const SS=78,SLY={you:902,dealer:470},SLX=(w,i)=>w=='you'?(i<4?648+i*88:1110+(i-4)*88):(i<4?520+i*84:1250+(i-4)*84),SLC=(w,i)=>[SLX(w,i)+SS/2,SLY[w]+SS/2];
+const SLG=el('g',{});T('arms').before(SLG);
+SLG.append(el('rect',{x:500,y:548,width:370,height:16,fill:'#6b4f2a',stroke:'#000','stroke-width':6}),el('rect',{x:1230,y:548,width:370,height:16,fill:'#6b4f2a',stroke:'#000','stroke-width':6}));
+const SL={you:[],dealer:[]};
+['you','dealer'].forEach(w=>{for(let i=0;i<8;i++){const r=el('rect',{x:SLX(w,i),y:SLY[w],width:SS,height:SS,rx:8,fill:'#2b2323',stroke:'#000','stroke-width':5}),u=el('use',{});u.style.pointerEvents='none';SLG.append(r,u);SL[w].push({r,u});if(w=='you'){r.style.cursor='pointer';r.onpointerdown=()=>slotClick(i)}}});
+function renderSlots(){['you','dealer'].forEach(w=>SL[w].forEach((o,i)=>{const it=R.inv[w][i],c=SLC(w,i);o.u.style.display=it?'':'none';if(it){o.u.setAttribute('href','#i_'+it);o.u.setAttribute('transform',`translate(${c[0]} ${c[1]}) scale(1.15)`)}}))}
+const BX=[{x:1450,y:-300},{x:650,y:-300}],BXE=[0,1].map(i=>{const g=el('g',{});g.innerHTML='<rect x="-65" y="-45" width="130" height="90" fill="#7a5a2e" stroke="#000" stroke-width="7"/><path d="M-65,-15 H65 M-65,15 H65" stroke="#3a2a14" stroke-width="5"/><rect x="-72" y="-58" width="144" height="24" fill="#8c6a38" stroke="#000" stroke-width="7"/><text y="26" font-size="50" text-anchor="middle" fill="#ffd21f" stroke="#000" stroke-width="2">?</text>';if(i==0)g.style.cursor='pointer';else g.style.pointerEvents='none';T('arms').before(g);return g});
+const FLY=el('g',{pointerEvents:'none'}),UZ=el('use',{}),UG=el('g',{opacity:0,'pointer-events':'none'});UG.append(UZ);T('cam').append(FLY,UG);
+const CF={dealer:el('use',{href:'#i_cuff',transform:'translate(1057 430) scale(1.7)'}),you:el('use',{href:'#i_cuff',transform:'translate(560 945) scale(1.7)'})};CF.dealer.style.display=CF.you.style.display='none';T('hands').after(CF.dealer,CF.you);
+const showUse=it=>{UZ.setAttribute('href','#i_'+it);sx(it=='saw'?'snip':'click');return an(900,p=>{UG.setAttribute('transform',`translate(960 540) scale(${1+3.5*Math.min(1,p*2.2)})`);UG.setAttribute('opacity',p<.7?1:(1-p)/.3)})};
+function sawVis(g,on){const r=g===GY?T('gun'):T('gun2'),q=c=>r.querySelector('.'+c);return an(500,p=>{const k=on?p:1-p,c=112*k;q('br').setAttribute('width',292-c);q('tb').setAttribute('width',250-c);q('tp').setAttribute('x',296-c);r.querySelector('polygon').setAttribute('transform',`translate(${-c} 0)`)})}
+async function heal(who){const s=who=='you'?1:0;await tw(CAM,{x:340,y:360,s:2.1},650);R.l[who]++;const i=R.l[who]-1;sx('zap');
+for(let k=0;k<6;k++){BL[s][i].setAttribute('stroke',k%2?'#ff1a1a':'#7cfc00');await sleep(80)}upd();
+const S=SC[s],lv=R.l[who];
+if(S.mode!='idle'&&lv>=3){S.mode='idle';dw(s*2,false);dw(s*2+1,false);await tw(S,{x:S.ix,y:S.iy,r:180},700)}
+else if(S.mode=='cut'){dw(s*2,false);dw(s*2+1,false);S.mode='near';await tw(S,{x:S.nx,y:170,r:S.cr},700)}
+await sleep(500);await tw(CAM,{x:960,y:540,s:1},650)}
+const PK=el('g',{opacity:0,'pointer-events':'none'});T('fl').before(PK);
+function peekAnim(sh){const c=sh=='L'?'#c0303f':'#151515',sk=sh=='L'?'#5a0d16':'#9a9a9a';
+PK.innerHTML=`<rect id="pd" width="1920" height="1080" fill="#000" opacity="0"/><g id="pc"><path d="M470,1100 L610,410 Q960,320 1310,410 L1450,1100Z" fill="#17171c" stroke="#000" stroke-width="10"/><path d="M800,420 Q960,395 1120,420 L1190,800 Q960,860 730,800Z" fill="#3d1620" stroke="#000" stroke-width="8"/><path id="pf" d="M780,415 Q960,385 1140,415 L1215,815 Q960,880 705,815Z" fill="#23232b" stroke="#000" stroke-width="9"/></g><g id="ph" opacity="0"><g transform="scale(1.25)"><rect x="-17" y="-96" width="34" height="96" rx="6" fill="${c}" stroke="${sk}" stroke-width="5"/><rect x="-17" y="-34" width="34" height="34" fill="#d9b33a" stroke="#000" stroke-width="5"/></g><ellipse cx="0" cy="22" rx="60" ry="40" fill="#e0a37b" stroke="#000" stroke-width="7"/><rect x="-44" y="-20" width="88" height="16" rx="8" fill="#e0a37b" stroke="#000" stroke-width="6"/><rect x="-44" y="-2" width="88" height="16" rx="8" fill="#e0a37b" stroke="#000" stroke-width="6"/><circle cx="0" cy="-70" r="95" fill="#cfeaff" fill-opacity=".16" stroke="#000" stroke-width="22"/><circle cx="0" cy="-70" r="95" fill="none" stroke="#8a5a2a" stroke-width="10"/><path d="M70,-3 L140,70" stroke="#000" stroke-width="28" stroke-linecap="round"/><path d="M70,-3 L140,70" stroke="#8a5a2a" stroke-width="14" stroke-linecap="round"/><path d="M-60,-125 q22,-30 58,-38" stroke="#fff" stroke-width="6" fill="none" opacity=".7"/></g>`;
+const pd=PK.querySelector('#pd'),pc=PK.querySelector('#pc'),pf=PK.querySelector('#pf'),ph=PK.querySelector('#ph');PK.setAttribute('opacity',1);
+const E=x=>x<0?0:x>1?1:x*x*(3-2*x),sg=(p,a,b)=>E((p-a)/(b-a));
+return an(4000,p=>{pd.setAttribute('opacity',.6*sg(p,0,.09)*(1-sg(p,.9,1)));const up=sg(p,0,.1)*(1-sg(p,.9,1));pc.setAttribute('transform',`translate(0 ${(1-up)*650})`);
+pf.setAttribute('transform',`translate(0 ${sg(p,.1,.25)*330})`);const hu=sg(p,.22,.36)*(1-sg(p,.82,.93));
+ph.setAttribute('transform',`translate(960 ${770-hu*240+Math.sin(p*22)*4*hu})`);ph.setAttribute('opacity',hu>0?1:0)}).then(()=>PK.setAttribute('opacity',0))}
+async function useItem(who,i){const it=R.inv[who][i],o=OPP(who),you=who=='you';if(!it)return false;
+const rej=m=>{say(m);sx('click');return false};
+if(it=='mag'&&R.known[who])return rej('YOU ALREADY KNOW THIS SHELL');
+if(it=='cuff'&&R.cuff[o])return rej('OPPONENT IS ALREADY CUFFED');
+if(it=='saw'&&R.saw[who])return rej('THE BARREL IS ALREADY SAWED');
+if(it=='inv'&&!R.ch[who].length)return rej('NO SHELLS LEFT TO INVERT');
+if(you)MPS({t:'item',i});R.inv[who][i]=null;renderSlots();say((you?'YOU USE ':'DEALER USES ')+NAMES[it]);await showUse(it);
+try{
+if(it=='mag'){const sh=R.ch[who][0];R.known[who]=sh;if(you){const pa=peekAnim(sh);await sleep(1500);T('msg').style.color=sh=='L'?'#ff4d4d':'#bbb';say(sh=='L'?'THE SHELL IS LIVE!':'THE SHELL IS A BLANK');await pa;T('msg').style.color=''}else{say('DEALER INSPECTS THE SHELL...');await sleep(900)}}
+else if(it=='cuff'){R.cuff[o]=1;CF[o].style.display='';say(you?'THE DEALER IS CUFFED':'YOU ARE CUFFED!');await sleep(1000)}
+else if(it=='drink'){if(SC[who=='you'?1:0].mode=='cut'||R.l[who]>=R.max){say(SC[who=='you'?1:0].mode=='cut'?'THE WIRE IS CUT - NO LIFE RESTORED':'LIFE ALREADY FULL - NO LIFE RESTORED');await sleep(1100)}else await heal(who)}
+else if(it=='inv'){const fl=x=>x=='L'?'B':x=='B'?'L':x;R.ch[who].forEach((x,i,a)=>a[i]=fl(x));const c=R.cnt[who];[c.l,c.b]=[c.b,c.l];if(R.known[who])R.known[who]=fl(R.known[who]);say(you?'YOUR SHELLS ARE INVERTED: LIVE BECOMES BLANK, BLANK BECOMES LIVE':'DEALER INVERTS HIS SHELLS');await sleep(1500)}
+else if(it=='saw'){await sawVis(who=='you'?GY:GD,true);R.saw[who]=1;say('DOUBLE DAMAGE IF LIVE');await sleep(700)}
+}finally{CAM.x=960;CAM.y=540;CAM.s=1}
+return true}
+async function slotClick(i){if(R.holding&&R.items&&!R.busy){say('PUT THE GUN DOWN FIRST TO USE ITEMS');return}if(!R.canUse||R.busy)return;R.busy=1;try{await useItem('you',i)}catch(e){console.error(e)}R.busy=0;if(R.canUse)say(PR)}
+async function flyItem(it,b,w,i){const[tx,ty]=SLC(w,i),u=el('use',{href:'#i_'+it});FLY.append(u);sx('thud');const x0=b.x,y0=b.y-40;
+await an(650,p=>u.setAttribute('transform',`translate(${x0+(tx-x0)*p} ${y0+(ty-y0)*p-140*4*p*(1-p)}) scale(${1.15+.8*Math.sin(p*Math.PI)})`));u.remove()}
+const rollBox=n=>{const w=ITEMS.map(()=>Math.random()**2+.08),t=w.reduce((a,b)=>a+b);return Array.from({length:n},()=>{let r=Math.random()*t;for(let i=0;i<ITEMS.length;i++){r-=w[i];if(r<=0)return ITEMS[i]}return ITEMS[ITEMS.length-1]})};
+async function itemPhase(n){const dl=rollBox(n),pl=rollBox(n);BX[0].x=1450;BX[1].x=650;BX[0].y=BX[1].y=-300;sx('tv');
+await Promise.all([tw(BX[0],{y:800},700),tw(BX[1],{y:650},700)]);SHK=16;sx('thud');
+const dp=(async()=>{await sleep(900);if(MPM){for(;;){const m=await MPQ('give','giveEnd');if(m.t=='giveEnd')break;await flyItem(m.it,BX[1],'dealer',m.f);R.inv.dealer[m.f]=m.it;renderSlots();await sleep(450)}}else for(let k=0;k<n;k++){const f=R.inv.dealer.indexOf(null);if(f<0)break;const it=dl[k];await flyItem(it,BX[1],'dealer',f);R.inv.dealer[f]=it;renderSlots();await sleep(450)}await tw(BX[1],{y:-300},600)})();
+const pp=(async()=>{let left=n;const b=BXE[0];while(left>0){const f=R.inv.you.indexOf(null);if(f<0){say('All slot full, How unfortunate');await sleep(1600);break}
+say(`TAP THE BOX TO TAKE AN ITEM (${left} LEFT)`);await new Promise(r=>b.onclick=()=>{b.onclick=null;r()});
+const it=pl[n-left];MPS({t:'give',it,f});await flyItem(it,BX[0],'you',f);R.inv.you[f]=it;renderSlots();left--}
+b.onclick=null;MPS({t:'giveEnd'});say('');await tw(BX[0],{y:-300},600)})();
+await Promise.all([dp,pp]);say('')}
+async function rTurn(){say("DEALER'S TURN");for(;;){const m=await MPQ('item','shoot');if(m.t=='shoot')return m;await useItem('dealer',m.i);await sleep(900)}}
+async function dTurn(){say("DEALER'S TURN");await sleep(900);
+const inv=R.inv.dealer,use=async n=>{const i=inv.indexOf(n);if(i>=0&&await useItem('dealer',i))await sleep(900)};
+if(R.items){if(SC[0].mode!='cut'&&R.l.dealer<R.max&&(R.l.dealer<=3||Math.random()<.4))await use('drink');
+if(!R.cuff.you&&Math.random()<.7)await use('cuff');
+if(!R.known.dealer)await use('mag');
+if(R.known.dealer=='B'&&Math.random()<.7)await use('inv')}
+const c=R.cnt.dealer,k=R.known.dealer,tg=k?(k=='L'?'you':'dealer'):dChoice();
+if(R.items&&tg=='you'&&!R.saw.dealer&&(k=='L'||(!k&&c.l/(c.l+c.b)>.5)))await use('saw');
+return tg}
+async function game(){
+setup();renderSlots();
+for(R.round=1;R.l.you>0&&R.l.dealer>0;R.round++){
+await banner('ROUND '+R.round);
+if(R.round==1){say('SHELLS ARE LOADED IN A RANDOM MANNER');await sleep(3400);say('')}
+R.cuff={you:0,dealer:0};R.saw={you:0,dealer:0};R.known={you:null,dealer:null};CF.you.style.display=CF.dealer.style.display='none';
+await reload();SH.v=0;
+R.tn=R.cl/(R.cl+R.cb)<.3?3:2;R.used={you:0,dealer:0};R.q={you:R.tn,dealer:R.tn};R.turn=(R.round%2==1)==(MPM!='guest')?'you':'dealer';
+const done=t=>R.used[t]>=R.q[t]||!R.ch[t].length;
+while(R.l.you>0&&R.l.dealer>0&&!(done('you')&&done('dealer'))){
+const t=R.turn;if(done(t)){R.turn=OPP(t);continue}
+if(R.cuff[t]==1){R.cuff[t]=2;CF[t].style.display='none';R.used[t]++;say(t=='you'?'YOU ARE CUFFED - TURN SKIPPED':'DEALER IS CUFFED - TURN SKIPPED');sx('click');await sleep(1700);say('');R.turn=OPP(t);continue}
+if(R.cuff[t]==2){R.cuff[t]=0;CF[t].style.display='none'}
+G=t=='you'?GY:GD;
+let tg,sh;if(t=='you'){tg=await pChoice();sh=R.ch.you.shift();MPS({t:'shoot',tg,sh})}else if(MPM){const m=await rTurn();tg=m.tg=='dealer'?'you':'dealer';sh=m.sh;R.ch.dealer.shift()}else{tg=await dTurn();sh=R.ch.dealer.shift()}R.known[t]=null;R.cnt[t][sh=='L'?'l':'b']--;
+await shoot(t,tg,sh);
+if(!R.cnt[t].l){R.used[t]=R.q[t];const o=OPP(t);R.q[o]=Math.min(R.q[o],R.used[o]+1);R.turn=o}else if(!(tg==t&&sh=='B')){R.used[t]++;R.turn=OPP(t)}}
+CF.you.style.display=CF.dealer.style.display='none';
+if(R.l.you>0&&R.l.dealer>0){await banner('ROUND OVER',1500);if(R.items)await itemPhase(Math.min(4,R.round+1))}}
+if(CFG){const b=T('bn');b.innerHTML=R.l.you<=0?'YOU DIED':'YOU WIN!';b.style.background='rgba(0,0,0,.7)';b.style.display='flex';b.style.pointerEvents='none';parent.postMessage({bs:1,over:R.l.you>0?1:0},'*')}else{await banner(R.l.you<=0?'YOU DIED':'YOU WIN!',0,true);location.reload()}}
+document.addEventListener('selectstart',e=>e.preventDefault());document.addEventListener('contextmenu',e=>e.preventDefault());
+upd();
+/* ITEM USE GUIDE */
+const GP=[
+{t:'Item Guide',ic:null,r:`<h2>How items work</h2><ul><li>From <b>round 2</b>, a box drops items before each round. <b>Tap the box</b> to take them.</li><li>You have <b>8 slots</b>. If they are all full, the rest of the box is lost.</li><li>On your turn, tap <b>PUT GUN DOWN</b>, then tap an item in your slots to use it.</li><li>Using items does <b>not</b> cost your turn. Use as many as you like, then shoot.</li></ul><h3>Turn the page</h3><p>Use the arrows below to read about each item.</p>`},
+{t:'The Magnifying Glass',ic:'mag',r:`<h3>What it does</h3><p>Shows you the shell in the gun <b>right now</b>: <b style="color:#b01818">LIVE</b> or <b>BLANK</b>.</p><h3>How to use</h3><p>Put the gun down, tap the glass, and watch the screen.</p><h3>Beginner tip</h3><p>If it is <b>live</b>, shoot the dealer. If it is <b>blank</b>, shoot yourself. A blank on yourself keeps your turn.</p>`},
+{t:'The Handcuffs',ic:'cuff',r:`<h3>What it does</h3><p>Cuffs your opponent. They <b>skip their next turn</b>, so you play again.</p><h3>How to use</h3><p>Put the gun down and tap the cuffs. You cannot cuff someone who is already cuffed.</p><h3>Beginner tip</h3><p>Great before a risky shot, or to get two shots in a row.</p>`},
+{t:'The Energy Drink',ic:'drink',r:`<h3>What it does</h3><p>Gives you <b>+1 life</b> (never above your maximum).</p><h3>How to use</h3><p>Put the gun down and tap the drink. Best when you are low on life.</p><h3>Good to know</h3><p>At full life, or after your wire is cut, it restores <b>nothing</b>, but you can still drink it to <b>free a slot</b> for new items.</p>`},
+{t:'The Sawblade',ic:'saw',r:`<h3>What it does</h3><p>Saws off the barrel. Your next shot does <b>double damage</b> if the shell is live.</p><h3>How to use</h3><p>Put the gun down and tap the saw, then shoot. You cannot saw it twice.</p><h3>Beginner tip</h3><p>Use it only when you are sure the shell is live, for example after the magnifying glass. The saw wears off after one shot, live or blank.</p>`},
+{t:'The Inverter',ic:'inv',r:`<h3>What it does</h3><p>Flips <b>every shell left in your gun</b>: live becomes blank and blank becomes live. It lasts for the rest of the round and only affects you.</p><h3>How to use</h3><p>Put the gun down and tap the card. Anything you already knew about the next shell flips too.</p><h3>Beginner tip</h3><p>Know the next shell is a <b>blank</b> but want to hurt the dealer? Invert it, then shoot. Mostly blanks left? Invert for more live shells.</p>`},
+{t:'Quick Tips',ic:null,r:`<h2>Smart plays</h2><ul><li><b>Glass first</b>, then decide who to shoot.</li><li><b>Glass + inverter</b>: found a blank? Invert it into a live shell.</li><li><b>Cuffs + saw</b>: cuff the dealer, then shoot twice with the saw.</li><li>Keep a drink for when you are low on life.</li><li>Slots full? Drink or use something so the next box is not wasted.</li></ul><h3>Good luck!</h3><p>Tap <b>×</b> to close the book and get back to the game.</p>`}];
+let GI=0,GOP=0;const GE=(h)=>{const d=document.createElement('div');d.innerHTML=h;return d.firstChild};
+const GKB=GE(`<div id="gb"><svg viewBox="0 0 64 64"><path d="M6,10 L32,14 L32,56 L6,52Z" fill="#8a5a2a" stroke="#000" stroke-width="4" stroke-linejoin="round"/><path d="M58,10 L32,14 L32,56 L58,52Z" fill="#c9a45c" stroke="#000" stroke-width="4" stroke-linejoin="round"/><path d="M38,24 L52,26 M38,33 L52,35 M38,42 L52,44" stroke="#000" stroke-width="3"/></svg><span>ITEM USE GUIDE</span></div>`),
+GKV=GE(`<div id="gk"><div class="bk"><div class="pg" id="gl"></div><div class="pg" id="gr"></div><div class="xb" id="gx">×</div><div class="nv"><div class="nb" id="gp">←</div><div class="ct" id="gc"></div><div class="nb" id="gn">→</div></div></div></div>`);
+T('st').append(GKB,GKV);
+const GNM=OPN=='DEALER'?'the dealer':OPN.charAt(0)+OPN.slice(1).toLowerCase();
+function gPage(fl){const p=GP[GI];T('gl').innerHTML=p.ic?`<h2>${p.t}</h2><div class="ic"><svg viewBox="-40 -40 80 80"><use href="#i_${p.ic}"/></svg></div><span class="tag">ITEM ${GI} OF 5</span>`:(GI==0?`<h2>Item Use Guide</h2><div class="ic"><svg viewBox="0 0 64 64"><path d="M6,10 L32,14 L32,56 L6,52Z" fill="#8a5a2a" stroke="#000" stroke-width="3" stroke-linejoin="round"/><path d="M58,10 L32,14 L32,56 L58,52Z" fill="#c9a45c" stroke="#000" stroke-width="3" stroke-linejoin="round"/><path d="M38,24 L52,26 M38,33 L52,35 M38,42 L52,44" stroke="#000" stroke-width="2.5"/></svg></div><span class="tag">FOR BEGINNERS</span>`:`<h2>Remember</h2><div class="ic" style="gap:26px">${ITEMS.map(i=>`<svg viewBox="-40 -40 80 80" style="width:150px;height:150px"><use href="#i_${i}"/></svg>`).join('')}</div><span class="tag">5 ITEMS</span>`);
+ T('gr').innerHTML=p.r.replace(/the dealer/gi,GNM);T('gc').textContent=(GI+1)+' / '+GP.length;T('gp').classList.toggle('off',GI==0);T('gn').classList.toggle('off',GI==GP.length-1);
+ if(fl){const r=T('gr');r.classList.remove('fl');void r.offsetWidth;r.classList.add('fl')}}
+function gOpen(){GI=0;GKV.style.display='flex';const b=GKV.firstChild;b.style.animation='none';void b.offsetWidth;b.style.animation='';gPage(0);try{sx('click')}catch(e){}}
+function gShut(){GKV.style.display='none'}
+GKB.onpointerdown=e=>{e.stopPropagation();gOpen()};GKV.onpointerdown=e=>e.stopPropagation();
+T('gx').onpointerdown=e=>{e.stopPropagation();gShut()};
+T('gp').onpointerdown=e=>{e.stopPropagation();if(GI>0){GI--;gPage(1)}};T('gn').onpointerdown=e=>{e.stopPropagation();if(GI<GP.length-1){GI++;gPage(1)}};
+addEventListener('keydown',e=>{if(GKV.style.display!='flex')return;if(e.key=='ArrowLeft')T('gp').onpointerdown(e);else if(e.key=='ArrowRight')T('gn').onpointerdown(e);else if(e.key=='Escape')gShut()});
+function start(it){if(AC)return;R.items=it;GKB.style.display=it?'flex':'none';SLG.style.display=it?'':'none';AC=new(window.AudioContext||window.webkitAudioContext)();AC.resume();T('bn').style.display='none';game()}
+if(CFG){T('s1').style.display=T('s0').style.display='none';addEventListener('pointerdown',()=>{try{AC&&AC.resume()}catch(e){}});if(OPN!='DEALER'){T('b1').textContent='SHOOT '+OPN;const tx=[...T('pn').querySelectorAll('text')].find(x=>x.textContent=='DEALER');if(tx)tx.textContent=OPN}parent.postMessage({bs:1,ready:1},'*');start(CFG.items?1:0)}else{T('s1').onclick=()=>start(1);T('s0').onclick=()=>start(0)}
+</script></body></html>

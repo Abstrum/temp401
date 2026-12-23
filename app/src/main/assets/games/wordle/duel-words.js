@@ -1,0 +1,16 @@
+// ---- Wordle: turn-based Wordle duel (no timer, no dictionary) ----
+const WD={buf:'',pk:'',sent:0,S:null,me:-1};
+const WDW={4:['BOLT','CAKE','DUSK','FROG','GLOW','HAZE','JUMP','KILN','LAMP','MINT','NEST','OPAL','PINE','QUIZ','RAIN','SAND','TIDE','VINE','WAVE','YARN','ZINC','BEAR','COIN','DOVE','ECHO','FERN','GOLD','HAWK','IRON','JADE','KITE','LION','MOON','NOTE','OVEN','PLUM','BALL','BELL','BOOK','COOL','DOLL','FALL','FOOD','GOOD','HILL','KISS','LOOP','MOSS','NEED','PEEL','POOL','ROOF','SEED','TEST','TOOL','WOOL','ZOOM'],
+5:['APPLE','BRICK','CRANE','DREAM','EAGLE','FLAME','GRAPE','HEART','IVORY','JELLY','KNIFE','LEMON','MANGO','NIGHT','OCEAN','PIANO','QUEEN','RIVER','STORM','TIGER','VIVID','WATER','YACHT','ZEBRA','BLEED','BEARD','BOILS','CLOUD','DANCE','EARTH','FROST','GHOST','HONEY','JOKER','LIGHT','MAGIC','PLANT','SMILE','BREAD','STONE','BELLY','BERRY','BOOST','BOOTH','BUDDY','FLOOD','FUZZY','GLASS','GREEN','HAPPY','KAYAK','LLAMA','MUMMY','PENNY','PUPPY','SHEEP','SKILL','SMELL','SPOON','SWEET','TOOTH'],
+6:['ANCHOR','BRIDGE','CANDLE','DRAGON','ENGINE','FOREST','GARDEN','HAMMER','ISLAND','JUNGLE','KERNEL','LADDER','MARKET','NATURE','ORANGE','PLANET','ROCKET','SILVER','TUNNEL','VIOLET','WINTER','YELLOW','ZIPPER','BUTTON','CASTLE','DOCTOR','FLOWER','GUITAR','HUNTER','MIRROR','BATTLE','BUBBLE','COFFEE','DINNER','PUZZLE','SUMMER','LETTER','BORROW'],7:['BALANCE','CAPTAIN','DOLPHIN','EXPLORE','FREEDOM','GALLERY','HARVEST','JOURNEY','KITCHEN','LANTERN','MACHINE','NETWORK','OUTLOOK','PENGUIN','RAINBOW','SUNRISE','THUNDER','VILLAGE','WEATHER','BALLOON','COTTAGE','DIAMOND','MISSION','PUZZLES','TROUBLE'],8:['ABSOLUTE','BIRTHDAY','CHAMPION','DAYLIGHT','ELEPHANT','FIREWORK','GOLDFISH','HOLIDAYS','INTEREST','KEYBOARD','LANGUAGE','MOUNTAIN','NOTEBOOK','PLATFORM','QUESTION','RAINFALL','SNOWBALL','TREASURE','UMBRELLA','WILDFIRE','BASEBALL','SUNSHINE'],9:['ADVENTURE','BUTTERFLY','CHOCOLATE','DISCOVERY','EXCELLENT','HAPPINESS','IMAGINARY','JELLYFISH','KNOWLEDGE','LIGHTNING','MOONLIGHT','NIGHTMARE','ORCHESTRA','PINEAPPLE','QUICKSAND','RAINSTORM','TELESCOPE','UNIVERSAL','WATERFALL'],10:['BASKETBALL','CHOCOLATES','DANDELIONS','ELECTRICAL','HELICOPTER','JOURNALIST','LANDSCAPES','PLAYGROUND','STRAWBERRY','WATERMELON','GRASSLANDS','ADVENTURER','SUNFLOWERS','BLACKBOARD','FRIENDSHIP']};
+const wdEnc=w=>[...w].map((c,i)=>String.fromCharCode((c.charCodeAt(0)-65+7+3*i)%26+65)).reverse().join('');
+const wdDec=k=>[...k].reverse().map((c,i)=>String.fromCharCode(((c.charCodeAt(0)-65-7-3*i)%26+26)%26+65)).join('');
+// h = half green/half blue (one of a double letter in the right spot, the other still missing)
+// g green = right spot, y yellow = in the word elsewhere, b blue = in the word elsewhere AND appears 2+ times, x grey = not in the word
+function wdCol(sec,g){const n=sec.length,r=Array(n).fill('x'),cnt={},tot={};for(const c of sec)tot[c]=(tot[c]||0)+1;
+ for(let i=0;i<n;i++){if(g[i]===sec[i])r[i]='g';else cnt[sec[i]]=(cnt[sec[i]]||0)+1}
+ for(let i=0;i<n;i++)if(r[i]!=='g'&&cnt[g[i]]>0){cnt[g[i]]--;r[i]=tot[g[i]]>1?'b':'y'}
+ // double letters: some (not all) placed right = half green / half blue ('h'); all placed right = full green
+ const gc={};for(let i=0;i<n;i++)if(r[i]==='g')gc[g[i]]=(gc[g[i]]||0)+1;
+ for(let i=0;i<n;i++)if(r[i]==='g'&&tot[g[i]]>1&&gc[g[i]]<tot[g[i]])r[i]='h';
+ return r.join('')}

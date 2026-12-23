@@ -1,0 +1,17 @@
+/* b49: Logic Arena phone layout */
+@media(max-width:600px){
+.mtop{grid-template-columns:minmax(0,1fr)!important;gap:10px}
+.mtop>*{min-width:0}
+#marena{width:100%;min-width:0;box-sizing:border-box}
+#mroom .card{max-width:none!important;width:100%;min-width:0;box-sizing:border-box}
+.lgw{grid-template-columns:minmax(0,1fr)!important;min-width:0;max-width:100%}
+.lgw>.card{min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden}
+.lgw .crow{display:flex;gap:8px;min-width:0;width:100%}
+.lgw .lga{flex:1 1 0;min-width:0;width:auto}
+.lgw .lgq{font-size:18px!important;overflow-wrap:anywhere}
+.lgw .row{flex-wrap:wrap;gap:8px}
+.lgw .row .btn{flex:1 1 auto}
+.lgw .chips{flex-wrap:wrap}
+.lgw div[style*="overflow:auto"]{max-width:100%;width:100%;box-sizing:border-box;height:240px!important}
+.lgw canvas.lgc{max-width:none}
+}
