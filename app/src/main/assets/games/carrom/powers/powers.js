@@ -1,4 +1,4 @@
-const CPW={g:['𔓎','Poltergeist'],u:['𖤓','Ubique'],f:['𓁹','Fog of war']},CPR=24,CPT=45000;
+const CPW={g:['👻','Phasing ghost'],u:['🎯','Ubique'],f:['🌫️','Fog of war']},CPR=24,CPT=45000;
 function carClaimStep(P,d,T){const out=[];for(let n=1;n<=CAR.MAXSTEP;n++){const mv=carStep(P,out);if(P.some(p=>p.on&&p.id>0&&p.id!==99&&(p.vx||p.vy)&&carCol(p.id)===T&&Math.hypot(p.x-d.x,p.y-d.y)<p.r+CPR))return n;if(!mv)break}return -1}
 function carSpawn(S){const L=CAR.L;for(let i=0;i<80;i++){const x=190+rnd(L-380),y=190+rnd(L-380);if(S.pcs.every(p=>Math.hypot(p[2]-x,p[3]-y)>CAR.RC+CPR+6))return{id:Date.now(),t:'guf'[rnd(3)],x,y,left:CPT}}return null}
 // your own art: drop ghost.png, ubique.png, fog.png into assets/games/carrom/powers/images (emoji is used if a file is missing)

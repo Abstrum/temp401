@@ -17,3 +17,15 @@ android {
     buildTypes { release { signingConfig signingConfigs.release } }
 }
 dependencies { implementation "androidx.webkit:webkit:1.11.0" }
+
+// stop the build, naming the files, if anything the app loads is not in assets
+tasks.register("checkAssets") {
+    doLast {
+        def root = file("src/main/assets")
+        def need = ["games/buckshot/buckshot.html", "themes/diesel/frame.webp"]
+        (new File(root, "index.html").getText("UTF-8") =~ /(?:src|href)="([^":#?]+\.(?:js|css))"/).each { need << it[1] }
+        def missing = need.findAll { !new File(root, it).isFile() }
+        if (missing) throw new GradleException("Missing in app/src/main/assets:\n  " + missing.join("\n  "))
+    }
+}
+tasks.matching { it.name == "preBuild" }.configureEach { dependsOn "checkAssets" }
